@@ -1,27 +1,26 @@
-"use client";
+import MosaicIllustration from "@/components/MosaicIllustration/MosaicIllustration";
+import { ActionLink } from "@/components/ui/ActionButton";
+import CornerShade from "@/components/ui/CornerShade";
+import { SlideLead, SlideTitle } from "@/components/ui/SlideText";
 
-import Link from "next/link";
-import MovingBackground from "./MovingBackground";
-import HeroShade from "./HeroShade";
-
-export default function Hero() {
-
+export default function Hero({ active }: { active: boolean }) {
   return (
-    <section aria-labelledby="hero-title" className="relative isolate flex h-full min-h-0 flex-col overflow-hidden bg-black">
-      <MovingBackground src="/images/hero-kitchen.webp" mobileAnimation="/images/hero-mobile.webp" mobilePoster="/images/hero-mobile-poster.webp" priority />
-      <HeroShade />
+    <section data-motion-area aria-labelledby="hero-title" className="relative isolate flex h-full min-h-0 flex-col overflow-hidden bg-black">
+      <MosaicIllustration active={active} />
+      {/* Слева затемнение под текстом, в углах — под шапкой и подсказкой прокрутки; середина картины открыта. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-r from-black via-black/70 to-transparent md:via-black/60 md:via-35% md:to-70%" />
+      <CornerShade corner="top-left" />
+      <CornerShade corner="top-right" />
+      <CornerShade corner="bottom-right" className="h-40" />
       <div className="relative z-10 flex min-h-0 w-full flex-1 flex-col px-page-gutter pt-36 pb-24 text-white max-sm:pt-40">
         <div className="flex min-h-0 max-w-3xl flex-1 flex-col items-start justify-center">
-          <h1 data-reveal id="hero-title" className="text-balance font-brand text-[clamp(1.875rem,min(4vw,6dvh),3.5rem)] leading-[1.2] font-light [text-shadow:0_2px_12px_rgba(0,0,0,0.75)]">
+          <SlideTitle as="h1" id="hero-title" className="[text-shadow:0_2px_12px_rgba(0,0,0,0.75)]">
             Демократичное гастробистро на каждый день
-          </h1>
-          <p data-reveal className="mt-6 max-w-md font-brand-mono text-sm leading-[1.75] text-white [text-shadow:0_2px_8px_rgba(0,0,0,0.8)] sm:text-base">
+          </SlideTitle>
+          <SlideLead className="text-white [text-shadow:0_2px_8px_rgba(0,0,0,0.8)]">
             Завтраки, кофе, нескучная еда, десерты и коктейли. Честно. Модно. Доступно.
-          </p>
-          <Link data-reveal href="/map" className="mt-8 inline-flex min-h-12 items-center justify-center gap-4 bg-brand-red px-6 py-3 font-brand text-xl leading-none font-light text-white transition-colors hover:bg-brand-red/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none">
-            <span className="[text-box:trim-both_cap_alphabetic]">Выбрать бистро</span>
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0"><path d="M3 13 13 3M3 3h10v10" stroke="currentColor" strokeWidth="1.2" /></svg>
-          </Link>
+          </SlideLead>
+          <ActionLink data-reveal href="/map" arrow className="mt-8">Выбрать бистро</ActionLink>
         </div>
       </div>
       <div className="pointer-events-none absolute right-page-gutter bottom-8 z-10 flex items-center gap-2 font-brand text-sm leading-none font-light text-white sm:bottom-[12dvh]">

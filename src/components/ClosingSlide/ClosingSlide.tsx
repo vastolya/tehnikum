@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import CausticBackground from "@/components/Franchise/CausticBackground";
+import { ActionLink } from "@/components/ui/ActionButton";
+import CausticBackground from "@/components/ui/CausticBackground";
 import { legalDocuments } from "@/data/legal";
 
 export default function ClosingSlide() {
@@ -12,10 +13,7 @@ export default function ClosingSlide() {
           <span className="sr-only">Техникум — сеть бистро</span>
           <Image src="/brand/tehnikum-logo-white.svg" alt="" width={1843} height={227} className="h-auto w-full" />
         </h2>
-        <Link href="/map" className="inline-flex min-h-12 items-center justify-center gap-4 bg-brand-red px-6 py-3 font-brand text-xl leading-none font-light text-white transition-colors hover:bg-brand-red/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none">
-          <span className="[text-box:trim-both_cap_alphabetic]">Выбрать бистро</span>
-          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" className="shrink-0"><path d="M3 13 13 3M3 3h10v10" stroke="currentColor" strokeWidth="1.2" /></svg>
-        </Link>
+        <ActionLink href="/map" arrow>Выбрать бистро</ActionLink>
       </div>
       <nav aria-label="Юридическая информация" className="relative flex shrink-0 flex-wrap justify-center gap-x-6 gap-y-2 font-brand-mono text-xs leading-relaxed text-white/70">
         {legalDocuments.map((document) => (

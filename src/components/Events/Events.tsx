@@ -5,8 +5,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ArrowLink from "@/components/ArrowLink/ArrowLink";
 import { events, type BistroEvent } from "@/data/events";
 import { revealText } from "@/lib/reveal-text";
-import HeroShade from "@/components/Hero/HeroShade";
-import MovingBackground from "@/components/Hero/MovingBackground";
+import PhotoShade from "@/components/ui/PhotoShade";
+import { SlideTitle } from "@/components/ui/SlideText";
+import MovingBackground from "@/components/ui/MovingBackground";
 
 export default function Events({ active, onDetails, initialEventId }: { active: boolean; onDetails: (event: BistroEvent) => void; initialEventId?: string }) {
   const [index, setIndex] = useState(() => Math.max(0, events.findIndex((event) => event.id === initialEventId)));
@@ -121,14 +122,14 @@ export default function Events({ active, onDetails, initialEventId }: { active: 
         <div className="absolute inset-x-0 top-0 hidden h-[30%] bg-linear-to-b from-black/75 to-transparent md:block" />
         <div className="absolute inset-x-0 bottom-0 hidden h-[30%] bg-linear-to-t from-black/75 to-transparent md:block" />
       </div>
-      <div className="absolute inset-0 md:hidden"><HeroShade /></div>
+      <div className="absolute inset-0 md:hidden"><PhotoShade /></div>
       <div className="relative z-10 flex h-full flex-col px-page-gutter pt-36 pb-[max(2rem,env(safe-area-inset-bottom))] md:pb-[12dvh]">
         <div ref={textRef} className="flex min-h-0 flex-1 flex-col items-start justify-center max-md:justify-end max-md:pb-8 md:max-w-[45%]">
           <p data-reveal className="border-b border-brand-red pb-1.5 font-brand-mono text-xs leading-relaxed text-white/80">События</p>
           <p data-reveal className="mt-4 font-brand-mono text-xs leading-relaxed text-white/70">{event.location}{event.eventDateLabel && <><br />{event.eventDateLabel}</>}</p>
-          <h2 data-reveal className="mt-6 text-balance font-brand text-[clamp(1.875rem,min(4vw,6dvh),3.5rem)] leading-[1.2] font-light">
+          <SlideTitle className="mt-6">
             <span className="underline decoration-brand-red decoration-2 underline-offset-8">{event.title}</span>
-          </h2>
+          </SlideTitle>
           <p data-reveal className="mt-6 max-w-md font-brand-mono text-sm leading-[1.75] text-white/80">{event.description}</p>
           <div data-reveal className="mt-6"><ArrowLink onClick={() => onDetails(event)}>Подробнее</ArrowLink></div>
         </div>

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import type { RefObject } from "react";
-import ActionButton from "./ActionButton";
-import CausticBackground from "./CausticBackground";
+import ActionButton from "@/components/ui/ActionButton";
+import CausticBackground from "@/components/ui/CausticBackground";
+import CloseIcon from "@/components/ui/CloseIcon";
 
 export type ContactKind = "franchise" | "partners";
 
@@ -28,6 +29,6 @@ export default function ContactDialog({ dialogRef, kind, onClose }: { dialogRef:
         </form>
       </div>
     </div>
-    <button type="button" onClick={onClose} aria-label="Закрыть форму" className="absolute top-4 right-4 grid size-14 cursor-pointer place-items-center bg-transparent text-white transition-colors hover:text-brand-red focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white motion-reduce:transition-none md:top-1/2 md:right-5 md:-translate-y-1/2"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none"><path d="m4 4 24 24M28 4 4 28" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" /></svg></button>
+    <button type="button" onClick={onClose} aria-label="Закрыть форму" className="absolute top-4 right-4 grid size-14 cursor-pointer place-items-center bg-transparent text-white transition-colors hover:text-brand-red focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white motion-reduce:transition-none md:top-1/2 md:right-5 md:-translate-y-1/2"><CloseIcon /></button>
   </dialog>;
 }

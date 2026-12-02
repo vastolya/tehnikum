@@ -1,7 +1,23 @@
 // Official Atrium feed, checked 2026-11-15. Dates are publication dates.
 // Summaries based on linked posts; current availability not independently verified.
+// Order is the display order chosen by the user (pumpkin season first, 02.12.2026), not publication order.
 export const events = [
   {
+    id: "pumpkin-season",
+    eventDateLabel: "1–30 ноября 2026",
+    title: "Сезон тыквы в «Техникумах»",
+    publishedAt: "2026-09-30",
+    publishedLabel: "30 сентября 2026",
+    location: "Москва · Московские бистро",
+    description: "Осенний спешл от шефа Данила Суслова: запечённая тыква с творожным сыром и тыквенный суп с пармезаном.",
+    image: "/images/events/pumpkin-season.webp",
+    sourceUrl: "https://tehnikumbistro.ru/tpost/k1u6n6v9o1-sezon-tikvi-v-tehnikumah",
+    paragraphs: [
+      "В московских бистро появился сезонный спешл с тыквой. Шеф Данил Суслов предложил два сочетания тыквы с сыром.",
+      "Запечённую медовую тыкву дополняют творожным сыром и кленовым сиропом, а тыквенный суп — пармезаном.",
+      "В публикации от 30 сентября 2026 года указаны цены 690 ₽ и 550 ₽ соответственно. Срок действия спешла не указан; наличие и актуальные цены уточняйте в бистро.",
+    ],
+  },  {
     id: "tehnobox-vol-2",
     eventDateLabel: "1–30 ноября 2026",
     title: "TEHNOBOX VOL. 2",
@@ -33,22 +49,7 @@ export const events = [
       "Новость опубликована 12 октября 2026 года. Дата окончания предложения не указана; доступность меню уточняйте в выбранном бистро.",
     ],
   },
-  {
-    id: "pumpkin-season",
-    eventDateLabel: "1–30 ноября 2026",
-    title: "Сезон тыквы в «Техникумах»",
-    publishedAt: "2026-09-30",
-    publishedLabel: "30 сентября 2026",
-    location: "Москва · Московские бистро",
-    description: "Осенний спешл от шефа Данила Суслова: запечённая тыква с творожным сыром и тыквенный суп с пармезаном.",
-    image: "/images/events/pumpkin-season.webp",
-    sourceUrl: "https://tehnikumbistro.ru/tpost/k1u6n6v9o1-sezon-tikvi-v-tehnikumah",
-    paragraphs: [
-      "В московских бистро появился сезонный спешл с тыквой. Шеф Данил Суслов предложил два сочетания тыквы с сыром.",
-      "Запечённую медовую тыкву дополняют творожным сыром и кленовым сиропом, а тыквенный суп — пармезаном.",
-      "В публикации от 30 сентября 2026 года указаны цены 690 ₽ и 550 ₽ соответственно. Срок действия спешла не указан; наличие и актуальные цены уточняйте в бистро.",
-    ],
-  },
+
 ];
 
 export type BistroEvent = (typeof events)[number];

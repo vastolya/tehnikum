@@ -102,3 +102,9 @@ sharp: автоповорот EXIF, вписывание до 2560×1920, без
 Геометрия, композиция и viewBox сохранены. Цвет заменён с печатного `#dc0d15` на экранный фирменный `#CE3A2B` по S2, с. 14–15. Удалены служебные id/data-name с некорректно отображаемым названием слоя.
 
 Это вектор из носителя, не отдельно предоставленный мастер LOGO 1. Перед финальным выпуском сверить с мастер-файлом, когда он будет доступен.
+
+02.12.2026: `public/images/about-pieces.json` — контуры фрагментов (сейчас 442) иллюстрации «О проекте», производные от `public/images/about-illustration.png` (сегментация по чёрным контурам и смене цвета, сглаживание; скрипт `scripts/mosaic-mask.cjs`). Заменяет удалённую маску `about-mosaic-mask.png`. Присланные пользователем `graphik_with_color.svg/.eps` и `graphik_without_color.ai` проверены, но не использованы: в SVG и EPS тот же растр, в AI только контурные линии без заливок.
+
+02.12.2026: ассеты мозаики перемещены: `public/images/about-illustration.png` → `public/images/mosaic/illustration.png`, `public/images/about-pieces.json` → `public/images/mosaic/pieces.json` (содержимое не менялось). Мозаика теперь в hero; `hero-kitchen.webp`, `hero-mobile.webp` и `hero-mobile-poster.webp` используются фоном слайда партнёров.
+
+02.12.2026: `public/images/slides/about-details.webp` удалён по просьбе пользователя вместе со слайдом «О проекте». Исходник в D:	ekhnikymphotos не тронут, экспорт можно повторить по записи от 15.11.2026.

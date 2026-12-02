@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
+import { ActionLink } from "@/components/ui/ActionButton";
 import { navigationItems } from "@/data/navigation";
 
 export default function Header({ activeId, onNavigate }: { activeId?: string; onNavigate?: (id: string) => void }) {
@@ -76,7 +77,7 @@ export default function Header({ activeId, onNavigate }: { activeId?: string; on
   }, [menuOpen, onNavigate]);
 
   return (
-    <header className="absolute inset-x-0 top-0 z-20 flex min-h-29 items-center justify-between gap-8 bg-transparent px-page-gutter py-6 font-brand-mono text-white max-sm:min-h-32 max-sm:flex-wrap max-sm:gap-x-4 max-sm:gap-y-2 max-sm:py-4 [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-white [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-4 [&_button:focus-visible]:outline-white">
+    <header className="absolute inset-x-0 top-0 z-20 flex min-h-29 items-center justify-between gap-8 bg-transparent px-page-gutter py-6 font-brand-mono text-white max-sm:gap-4 max-sm:py-4 [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-offset-4 [&_a:focus-visible]:outline-white [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-4 [&_button:focus-visible]:outline-white">
       <Link className="inline-flex shrink-0 py-3" href="/" aria-label="Техникум — главная">
         <Image
           src="/brand/tehnikum-logo-white.svg"
@@ -88,10 +89,11 @@ export default function Header({ activeId, onNavigate }: { activeId?: string; on
         />
       </Link>
 
-      <div className="flex items-center gap-9 max-sm:contents">
+      <div className="flex items-center gap-9">
+        {/* На телефоне ссылка переезжает в меню красной кнопкой. */}
         <Link
           href="/map"
-          className="group inline-flex min-h-12 shrink-0 items-center justify-center font-brand text-lg leading-none font-light whitespace-nowrap text-white max-sm:order-1 max-sm:ml-auto [&_span]:[text-box:trim-both_cap_alphabetic]"
+          className="group inline-flex min-h-12 shrink-0 items-center justify-center font-brand text-lg leading-none font-light whitespace-nowrap text-white max-sm:hidden [&_span]:[text-box:trim-both_cap_alphabetic]"
         >
           <span className="bg-linear-to-r from-current to-current bg-size-[0%_1px] bg-left-bottom bg-no-repeat pb-1 transition-[background-size] duration-300 group-hover:bg-size-[100%_1px] group-focus-visible:bg-size-[100%_1px] motion-reduce:transition-none">Выбрать бистро</span>
         </Link>
@@ -165,6 +167,7 @@ export default function Header({ activeId, onNavigate }: { activeId?: string; on
               </a>
             </li>
           </ul>
+          <ActionLink href="/map" arrow className="mb-10 self-start sm:hidden">Выбрать бистро</ActionLink>
         </div>
       </dialog>
     </header>

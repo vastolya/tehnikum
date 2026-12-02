@@ -17,8 +17,6 @@
   --color-brand-red: #ce3a2b;
   --color-brand-ink: #2c2a26;
   --color-brand-grey: #e4e1e5;
-  --color-ui-muted: #77736f;
-  --color-ui-hover: #f5f4f5;
   --animate-map-enter: map-enter 550ms cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-map-panel-enter: map-panel-enter 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-map-loading: map-loading 1600ms ease-in-out infinite;

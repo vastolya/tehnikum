@@ -8,7 +8,6 @@ export const vertexShader = /* glsl */ `
   attribute float piece;
   attribute vec2 center;
   varying vec2 vUv;
-  varying float vScatter;
   varying float vShade;
   const float aspect = ${ASPECT.toFixed(6)};
   const float focal = ${FOCAL.toFixed(2)};
@@ -30,23 +29,18 @@ export const vertexShader = /* glsl */ `
     vec2 placed = center + local / vec2(aspect, 1.0);
     gl_Position = vec4(placed * 2.0 - 1.0, 0.0, 1.0);
     vUv = uv;
-    vScatter = motion.w;
-    // Свет: повёрнутое к зрителю стекло ярче, ребром и вдали — темнее.
+    // Свет: стекло ребром к зрителю и в глубине чуть темнее; собранное (без поворота и глубины) — в исходной яркости.
     float facing = abs((rotation * vec3(0.0, 0.0, 1.0)).z);
-    vShade = (0.55 + 0.45 * facing) * clamp(1.0 + depth.x * 1.2, 0.55, 1.15);
+    vShade = (0.75 + 0.25 * facing) * clamp(1.0 + depth.x * 0.8, 0.75, 1.1);
   }
 `;
 export const fragmentShader = /* glsl */ `
   uniform sampler2D illustration;
   varying vec2 vUv;
-  varying float vScatter;
   varying float vShade;
   void main() {
-    // Иллюстрация немного насыщеннее оригинала; разлетевшиеся стёкла чуть светлее.
-    vec3 source = texture2D(illustration, vUv).rgb;
-    float luminance = dot(source, vec3(0.2126, 0.7152, 0.0722));
-    vec3 color = clamp(mix(vec3(luminance), source, 1.25), 0.0, 1.0) * 0.85;
-    gl_FragColor = vec4(mix(color, vec3(1.0), 0.12 * vScatter) * vShade, 1.0);
+    // Цвета оригинала без коррекции; меняется только яркость от поворота и глубины.
+    gl_FragColor = vec4(texture2D(illustration, vUv).rgb * vShade, 1.0);
   }
 `;
 

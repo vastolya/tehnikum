@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
+import { ActionLink } from "@/components/ui/ActionButton";
 import { galleryCollections as collections } from "@/data/gallery";
 
 type Category = keyof typeof collections;
@@ -167,17 +167,16 @@ export default function Gallery({ active }: { active: boolean }) {
             setSelection({ category: event.key === "ArrowLeft" ? "menu" : "atmosphere", index: 0 });
           }
         }}
-        className="group absolute right-page-gutter bottom-[max(2rem,env(safe-area-inset-bottom))] z-20 flex min-h-11 cursor-pointer items-center gap-4 rounded-full font-brand text-xl leading-none font-light text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:bottom-10 sm:gap-5 sm:text-2xl"
+        className="group absolute top-29 left-1/2 z-20 grid min-h-11 w-[min(calc(100%-1rem),36rem)] -translate-x-1/2 cursor-pointer grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-full font-brand text-lg leading-none font-light whitespace-nowrap text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:gap-5 sm:text-2xl"
       >
-        <span className={`transition-opacity duration-200 motion-reduce:transition-none ${category === "menu" ? "opacity-100" : "[@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-focus-visible:opacity-100"}`}>Кухня и бар</span>
+        <span className={`justify-self-end transition-opacity duration-200 motion-reduce:transition-none ${category === "menu" ? "opacity-100" : "[@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-focus-visible:opacity-100"}`}>Кухня и бар</span>
         <span aria-hidden="true" className="relative h-9 w-16 rounded-full border border-white/80">
           <span className={`absolute top-1 left-1 size-6.5 rounded-full bg-brand-red transition-transform duration-300 ease-in-out motion-reduce:transition-none ${category === "atmosphere" ? "translate-x-7" : "translate-x-0"}`} />
         </span>
-        <span className={`transition-opacity duration-200 motion-reduce:transition-none ${category === "atmosphere" ? "opacity-100" : "[@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-focus-visible:opacity-100"}`}>Атмосфера</span>
+        <span className={`justify-self-start transition-opacity duration-200 motion-reduce:transition-none ${category === "atmosphere" ? "opacity-100" : "[@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-focus-visible:opacity-100"}`}>Атмосфера</span>
       </button>
-      <Link href="/map" className="absolute bottom-[max(5.5rem,calc(env(safe-area-inset-bottom)+3.5rem))] left-page-gutter z-20 inline-flex min-h-11 items-center font-brand text-xl leading-none font-light text-white underline decoration-brand-red underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:bottom-10 sm:text-2xl">
-        Посмотреть меню ↗
-      </Link>
+      {/* Переключатель категорий — сверху по центру, под шапкой; действие — акцентной кнопкой внизу. */}
+      <ActionLink href="/map" arrow className="absolute bottom-[max(4rem,calc(env(safe-area-inset-bottom)+2rem))] left-page-gutter z-20 max-sm:right-page-gutter sm:bottom-16">Посмотреть меню</ActionLink>
       <div ref={cursorRef} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 z-10 hidden [@media(hover:hover)_and_(pointer:fine)]:block">
         <div className="-translate-x-1/2 -translate-y-1/2">
           <div className={`grid size-20 place-items-center rounded-full bg-brand-red text-white transition-[scale,opacity] duration-250 ease-out motion-reduce:transition-none lg:size-24 ${active && cursorVisible ? "scale-100 opacity-100" : "scale-0 opacity-0"}`}>

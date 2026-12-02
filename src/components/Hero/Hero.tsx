@@ -1,18 +1,30 @@
+import Image from "next/image";
 import MosaicIllustration from "@/components/MosaicIllustration/MosaicIllustration";
 import { ActionLink } from "@/components/ui/ActionButton";
 import CornerShade from "@/components/ui/CornerShade";
+import PhotoShade from "@/components/ui/PhotoShade";
 import { SlideLead, SlideTitle } from "@/components/ui/SlideText";
 
 export default function Hero({ active }: { active: boolean }) {
   return (
     <section data-motion-area aria-labelledby="hero-title" className="relative isolate flex h-full min-h-0 flex-col overflow-hidden bg-black">
+      {/* Телефон: анимация кухни (при уменьшении движения — постер). Lazy: на десктопе скрытый слой не загружается. */}
+      <div aria-hidden="true" className="absolute inset-0 sm:hidden">
+        <picture className="absolute inset-0">
+          <source media="(prefers-reduced-motion: reduce)" srcSet="/images/hero-mobile-poster.webp" />
+          <Image src="/images/hero-mobile.webp" alt="" fill loading="lazy" sizes="100vw" unoptimized className="object-cover" />
+        </picture>
+        <PhotoShade />
+      </div>
+      {/* От 640 px — мозаика. Слева затемнение под текстом, в углах — под шапкой и подсказкой прокрутки; середина картины открыта. */}
       <MosaicIllustration active={active} />
-      {/* Слева затемнение под текстом, в углах — под шапкой и подсказкой прокрутки; середина картины открыта. */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-r from-black via-black/70 to-transparent md:via-black/60 md:via-35% md:to-70%" />
-      <CornerShade corner="top-left" />
-      <CornerShade corner="top-right" />
-      <CornerShade corner="bottom-right" className="h-40" />
-      <div className="relative z-10 flex min-h-0 w-full flex-1 flex-col px-page-gutter pt-36 pb-24 text-white max-sm:pt-40">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 max-sm:hidden">
+        <div className="absolute inset-0 bg-linear-to-r from-black via-black/70 to-transparent md:via-black/60 md:via-35% md:to-70%" />
+        <CornerShade corner="top-left" />
+        <CornerShade corner="top-right" />
+        <CornerShade corner="bottom-right" className="h-40" />
+      </div>
+      <div className="relative z-10 flex min-h-0 w-full flex-1 flex-col px-page-gutter pt-36 pb-24 text-white">
         <div className="flex min-h-0 max-w-3xl flex-1 flex-col items-start justify-center">
           <SlideTitle as="h1" id="hero-title" className="[text-shadow:0_2px_12px_rgba(0,0,0,0.75)]">
             Демократичное гастробистро на каждый день

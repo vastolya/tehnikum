@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import * as THREE from "three";
 import MovingBackground from "@/components/ui/MovingBackground";
 import { ASPECT } from "./config";
@@ -10,14 +10,22 @@ import { autoPointer, buildPieces, createSimulation, type PieceData, type View }
 const MOSAIC_IMAGE = "/images/mosaic/illustration.png";
 // Сглаженные контуры фрагментов в пикселях исходника, от крупных к мелким. Собирается scripts/mosaic-mask.cjs.
 const MOSAIC_PIECES = "/images/mosaic/pieces.json";
+// На телефонах мозаика не запускается: там слайд показывает видео (см. Hero).
+const DESKTOP = "(min-width: 640px)";
+const subscribeDesktop = (callback: () => void) => {
+  const query = window.matchMedia(DESKTOP);
+  query.addEventListener("change", callback);
+  return () => query.removeEventListener("change", callback);
+};
 
 // Мозаичная иллюстрация: фрагменты разлетаются и вращаются в пространстве, под курсором собираются в картинку;
 // вокруг курсора резкое и светлое пятно, остальное размыто. Родитель с data-motion-area задаёт область курсора.
-// active — слайд виден; вне экрана, на скрытой вкладке и при уменьшении движения цикл отрисовки остановлен.
+// Только от 640 px; active — слайд виден; вне экрана, на скрытой вкладке и при уменьшении движения цикл отрисовки остановлен.
 export default function MosaicIllustration({ active }: { active: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const activeRef = useRef(active);
   const syncRef = useRef<() => void>(() => {});
+  const desktop = useSyncExternalStore(subscribeDesktop, () => window.matchMedia(DESKTOP).matches, () => false);
 
   useEffect(() => {
     activeRef.current = active;
@@ -26,6 +34,7 @@ export default function MosaicIllustration({ active }: { active: boolean }) {
 
   useEffect(() => {
     const canvas = canvasRef.current;
+    if (!desktop) return;
     // Курсор отслеживается на всей интерактивной области (секции с data-motion-area), а не только на холсте.
     const area = canvas?.closest<HTMLElement>("[data-motion-area]") ?? canvas?.parentElement;
     if (!canvas || !area) return;
@@ -183,17 +192,19 @@ export default function MosaicIllustration({ active }: { active: boolean }) {
       illustration.dispose(); motionMap?.dispose(); material.dispose(); geometry?.dispose();
       target.dispose(); blurMaterial.dispose(); blurGeometry.dispose(); renderer.dispose();
     };
-  }, []);
+  }, [desktop]);
 
   return (
-    <MovingBackground>
-      <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center overflow-hidden">
-        {/* Полотно в пропорциях иллюстрации накрывает экран; растровая копия видна, пока WebGL не готов или недоступен. */}
-        <div className="relative aspect-[8/3] w-[max(100%,266.667dvh)] max-w-none shrink-0">
-          <div className="absolute inset-0 bg-[url('/images/mosaic/illustration.png')] bg-cover opacity-80" />
-          <canvas ref={canvasRef} className="absolute inset-0 h-full w-full opacity-0 transition-opacity duration-1000 motion-reduce:transition-none" />
+    <div className="absolute inset-0 max-sm:hidden">
+      <MovingBackground>
+        <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center overflow-hidden">
+          {/* Полотно в пропорциях иллюстрации накрывает экран; растровая копия видна, пока WebGL не готов или недоступен. */}
+          <div className="relative aspect-[8/3] w-[max(100%,266.667dvh)] max-w-none shrink-0">
+            <div className="absolute inset-0 bg-[url('/images/mosaic/illustration.png')] bg-cover" />
+            <canvas ref={canvasRef} className="absolute inset-0 h-full w-full opacity-0 transition-opacity duration-1000 motion-reduce:transition-none" />
+          </div>
         </div>
-      </div>
-    </MovingBackground>
+      </MovingBackground>
+    </div>
   );
 }

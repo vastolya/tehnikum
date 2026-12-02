@@ -105,6 +105,6 @@ sharp: автоповорот EXIF, вписывание до 2560×1920, без
 
 02.12.2026: `public/images/about-pieces.json` — контуры фрагментов (сейчас 442) иллюстрации «О проекте», производные от `public/images/about-illustration.png` (сегментация по чёрным контурам и смене цвета, сглаживание; скрипт `scripts/mosaic-mask.cjs`). Заменяет удалённую маску `about-mosaic-mask.png`. Присланные пользователем `graphik_with_color.svg/.eps` и `graphik_without_color.ai` проверены, но не использованы: в SVG и EPS тот же растр, в AI только контурные линии без заливок.
 
-02.12.2026: ассеты мозаики перемещены: `public/images/about-illustration.png` → `public/images/mosaic/illustration.png`, `public/images/about-pieces.json` → `public/images/mosaic/pieces.json` (содержимое не менялось). Мозаика теперь в hero; `hero-kitchen.webp`, `hero-mobile.webp` и `hero-mobile-poster.webp` используются фоном слайда партнёров.
+02.12.2026: ассеты мозаики перемещены: `public/images/about-illustration.png` → `public/images/mosaic/illustration.png`, `public/images/about-pieces.json` → `public/images/mosaic/pieces.json` (содержимое не менялось). Мозаика теперь в hero; `hero-kitchen.webp`, `hero-mobile.webp` и `hero-mobile-poster.webp` используются фоном слайда партнёров; `hero-mobile.webp` и `hero-mobile-poster.webp` также фон hero на телефонах (до 640 px).
 
 02.12.2026: `public/images/slides/about-details.webp` удалён по просьбе пользователя вместе со слайдом «О проекте». Исходник в D:	ekhnikymphotos не тронут, экспорт можно повторить по записи от 15.11.2026.

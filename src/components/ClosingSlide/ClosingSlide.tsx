@@ -6,7 +6,7 @@ import { legalDocuments } from "@/data/legal";
 
 export default function ClosingSlide() {
   return (
-    <footer className="relative z-10 flex h-full min-h-0 flex-col overflow-y-auto bg-black px-page-gutter pt-36 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white max-sm:pt-40">
+    <footer className="relative z-10 flex h-full min-h-0 flex-col overflow-y-auto bg-black px-page-gutter pt-36 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white">
       <CausticBackground />
       <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center gap-10 py-8 sm:gap-14">
         <h2 data-reveal className="w-full max-w-[1400px] px-[7%]">

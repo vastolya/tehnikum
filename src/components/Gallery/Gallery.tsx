@@ -167,7 +167,7 @@ export default function Gallery({ active }: { active: boolean }) {
             setSelection({ category: event.key === "ArrowLeft" ? "menu" : "atmosphere", index: 0 });
           }
         }}
-        className="group absolute top-29 left-1/2 z-20 grid min-h-11 w-[min(calc(100%-1rem),36rem)] -translate-x-1/2 cursor-pointer grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-full font-brand text-lg leading-none font-light whitespace-nowrap text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:gap-5 sm:text-2xl"
+        className="group absolute top-29 left-1/2 z-20 grid min-h-11 w-[min(calc(100%-1rem),36rem)] -translate-x-1/2 cursor-pointer sm:top-auto sm:right-page-gutter sm:bottom-16 sm:left-auto sm:min-h-12 sm:w-auto sm:translate-x-0 grid-cols-[1fr_auto_1fr] items-center gap-3 rounded-full font-brand text-lg leading-none font-light whitespace-nowrap text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white sm:gap-5 sm:text-2xl"
       >
         <span className={`justify-self-end transition-opacity duration-200 motion-reduce:transition-none ${category === "menu" ? "opacity-100" : "[@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-focus-visible:opacity-100"}`}>Кухня и бар</span>
         <span aria-hidden="true" className="relative h-9 w-16 rounded-full border border-white/80">
@@ -175,7 +175,7 @@ export default function Gallery({ active }: { active: boolean }) {
         </span>
         <span className={`justify-self-start transition-opacity duration-200 motion-reduce:transition-none ${category === "atmosphere" ? "opacity-100" : "[@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:group-focus-visible:opacity-100"}`}>Атмосфера</span>
       </button>
-      {/* Переключатель категорий — сверху по центру, под шапкой; действие — акцентной кнопкой внизу. */}
+      {/* Переключатель категорий: на телефоне — сверху по центру под шапкой, от sm — в правом нижнем углу; действие — красной кнопкой внизу слева. */}
       <ActionLink href="/map" arrow className="absolute bottom-[max(4rem,calc(env(safe-area-inset-bottom)+2rem))] left-page-gutter z-20 max-sm:right-page-gutter sm:bottom-16">Посмотреть меню</ActionLink>
       <div ref={cursorRef} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 z-10 hidden [@media(hover:hover)_and_(pointer:fine)]:block">
         <div className="-translate-x-1/2 -translate-y-1/2">

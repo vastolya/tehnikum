@@ -4,6 +4,8 @@
 export const locations = [
   {
     id: "moscow-dmitrovka",
+    // Menu PDF supplied by the user on 03.12.2026 for this bistro.
+    menuUrl: "/menus/moscow-dmitrovka.pdf",
     name: { ru: "Москва — Большая Дмитровка", en: "Moscow — Bolshaya Dmitrovka" },
     address: { ru: "ул. Большая Дмитровка, 7/5, стр. 2", en: "7/5 Bolshaya Dmitrovka St., Bldg. 2" },
     mapQuery: "Москва, Большая Дмитровка, 7/5, строение 2",
@@ -14,12 +16,19 @@ export const locations = [
   },
   {
     id: "moscow-atrium",
+    // Menu PDF supplied by the user on 03.12.2026 for this bistro.
+    menuUrl: "/menus/moscow-atrium.pdf",
     name: { ru: "Москва — Атриум", en: "Moscow — Atrium" },
     address: { ru: "ул. Земляной Вал, 33", en: "33 Zemlyanoy Val St." },
     mapQuery: "Москва, Земляной Вал, 33",
+    // Supplied by the user on 03.12.2026, only for this address.
+    openingHours: { ru: "Пн–Вс 10:00–23:00", en: "Mon–Sun 10:00–23:00" },
+    phone: { display: "+7 (495) 790-93-90", href: "tel:+74957909390" },
   },
   {
     id: "tyumen",
+    // Menu PDF supplied by the user on 03.12.2026 for this bistro.
+    menuUrl: "/menus/tyumen.pdf",
     name: { ru: "Тюмень — Ленина", en: "Tyumen — Lenina" },
     address: { ru: "ул. Ленина, 10", en: "10 Lenina St." },
     mapQuery: "Тюмень, Ленина, 10",
@@ -35,6 +44,8 @@ export const locations = [
   },
   {
     id: "novosibirsk",
+    // Menu PDF supplied by the user on 03.12.2026 for this bistro.
+    menuUrl: "/menus/novosibirsk.pdf",
     name: { ru: "Новосибирск — Советская", en: "Novosibirsk — Sovetskaya" },
     address: { ru: "ул. Советская, 18, 1 этаж", en: "18 Sovetskaya St., 1st floor" },
     mapQuery: "Новосибирск, Советская, 18",
@@ -52,6 +63,8 @@ export const locations = [
   },
   {
     id: "rostov",
+    // Menu PDF supplied by the user on 03.12.2026 for this bistro.
+    menuUrl: "/menus/rostov.pdf",
     name: { ru: "Ростов-на-Дону — Соборный", en: "Rostov-on-Don — Soborny" },
     address: { ru: "пер. Соборный, 19", en: "19 Soborny Lane" },
     mapQuery: "Ростов-на-Дону, Соборный переулок, 19",
@@ -66,6 +79,8 @@ export const locations = [
   },
   {
     id: "rosa-khutor",
+    // Menu PDF supplied by the user on 03.12.2026 for this bistro.
+    menuUrl: "/menus/rosa-khutor.pdf",
     name: { ru: "Роза Хутор", en: "Rosa Khutor" },
     // Address confirmed at https://sch.tehnikumbistro.ru/contacts on 06.11.2026.
     address: { ru: "площадь Мзымты, 1", en: "1 Mzymta Square" },

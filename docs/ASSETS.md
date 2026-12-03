@@ -108,3 +108,13 @@ sharp: автоповорот EXIF, вписывание до 2560×1920, без
 02.12.2026: ассеты мозаики перемещены: `public/images/about-illustration.png` → `public/images/mosaic/illustration.png`, `public/images/about-pieces.json` → `public/images/mosaic/pieces.json` (содержимое не менялось). Мозаика теперь в hero; `hero-kitchen.webp`, `hero-mobile.webp` и `hero-mobile-poster.webp` используются фоном слайда партнёров; `hero-mobile.webp` и `hero-mobile-poster.webp` также фон hero на телефонах (до 640 px).
 
 02.12.2026: `public/images/slides/about-details.webp` удалён по просьбе пользователя вместе со слайдом «О проекте». Исходник в D:	ekhnikymphotos не тронут, экспорт можно повторить по записи от 15.11.2026.
+
+## Меню бистро (PDF), 03.12.2026
+
+Файлы переданы пользователем из `C:\Users\param\OneDrive\Desktop`, скопированы без изменений:
+- `dm.pdf` → `public/menus/moscow-dmitrovka.pdf`
+- `atr.pdf` → `public/menus/moscow-atrium.pdf`
+- `tehnikum_tyumen_menu.pdf` → `public/menus/tyumen.pdf`
+- `tehnikum_novosibirsk_menu.pdf` → `public/menus/novosibirsk.pdf`
+- `tehnikum_menu.pdf` → `public/menus/rostov.pdf` (привязку к Ростову подтвердил пользователь)
+- `rh.pdf` → `public/menus/rosa-khutor.pdf` (привязку к Розе Хутор подтвердил пользователь; меню летнее)

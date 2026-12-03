@@ -107,9 +107,9 @@ export default function BistroPopup({ map, sdk, viewport, coordinates, location,
               <dd className="mt-0.5 whitespace-pre-line">{"openingHours" in location ? location.openingHours.ru : "—"}</dd>
             </div>
           </dl>
-          <p className="mt-4 text-xs leading-5 text-brand-ink/70">Меню уточняйте в выбранном бистро.</p>
-          {"address" in location && (
-            <a href={"mapUrl" in location ? location.mapUrl : `https://yandex.ru/maps/?text=${encodeURIComponent(location.mapQuery)}`} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center text-[13px] text-brand-red underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red" aria-label={`${location.name.ru} — открыть адрес в новой вкладке`}>Открыть адрес ↗</a>
+          {!("menuUrl" in location) && <p className="mt-4 text-xs leading-5 text-brand-ink/70">Меню уточняйте в выбранном бистро.</p>}
+          {"menuUrl" in location && (
+            <a href={location.menuUrl} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex min-h-11 items-center text-[13px] text-brand-red underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red" aria-label={`${location.name.ru} — открыть меню (PDF) в новой вкладке`}>Открыть меню ↗</a>
           )}
           {"contactLinks" in location && <nav aria-label="Связаться с бистро" className="mt-2 flex flex-wrap gap-x-5 border-t border-brand-ink/10 pt-2">
             {location.contactLinks.map((link) => <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={`${link.label} — ${location.name.ru}, в новой вкладке`} className="inline-flex min-h-11 items-center text-[13px] underline underline-offset-4 hover:text-brand-red focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-red">{link.label} ↗</a>)}

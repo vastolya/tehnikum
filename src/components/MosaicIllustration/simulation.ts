@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { ASPECT, HOLD, RADIUS } from "./config";
+import { HOLD } from "./config";
 
 export type PieceData = { width: number; height: number; pieces: { area: number; center: [number, number]; shapes: number[][][] }[] };
 
@@ -49,9 +49,9 @@ export function buildPieces({ width, height, pieces }: PieceData) {
 
 // Симуляция: пружина тянет фрагмент домой, соседи расталкивают друг друга, лёгкие отлетают сильнее.
 // Около курсора отталкивание гаснет, пружина жёсткая — фрагменты собираются. Единицы — доли высоты.
-export function createSimulation({ count, center, radius, seed }: { count: number; center: Float32Array; radius: Float32Array; seed: Float32Array }) {
+export function createSimulation({ count, center, radius, seed }: { count: number; center: Float32Array; radius: Float32Array; seed: Float32Array }, { aspect, radius: spot }: { aspect: number; radius: number }) {
   const homeX = new Float32Array(count), homeY = new Float32Array(count);
-  for (let i = 0; i < count; i++) { homeX[i] = center[i * 2] * ASPECT; homeY[i] = center[i * 2 + 1]; }
+  for (let i = 0; i < count; i++) { homeX[i] = center[i * 2] * aspect; homeY[i] = center[i * 2 + 1]; }
   const offsetX = new Float32Array(count), offsetY = new Float32Array(count);
   const velocityX = new Float32Array(count), velocityY = new Float32Array(count);
   const angle = new Float32Array(count), spin = new Float32Array(count), scatter = new Float32Array(count);
@@ -70,11 +70,11 @@ export function createSimulation({ count, center, radius, seed }: { count: numbe
   const wrap = (a: number) => a - Math.PI * 2 * Math.round(a / (Math.PI * 2));
 
   const step = (dt: number, time: number, pointer: THREE.Vector2, spread: number) => {
-    const px = pointer.x * ASPECT, py = pointer.y;
+    const px = pointer.x * aspect, py = pointer.y;
     for (let i = 0; i < count; i++) {
       // Вне зоны сборки фрагмент разлетается полностью, без «чуть надорванных» промежуточных состояний:
       // переход узкий, его край у каждого фрагмента немного свой.
-      const target = spread * smoothstep(RADIUS * (0.7 + seed[i] * 0.14), RADIUS * (0.87 + seed[i] * 0.17), Math.hypot(homeX[i] - px, homeY[i] - py));
+      const target = spread * smoothstep(spot * (0.7 + seed[i] * 0.14), spot * (0.87 + seed[i] * 0.17), Math.hypot(homeX[i] - px, homeY[i] - py));
       if (target < 0.3) lastNear[i] = time;
       // Собираются каждый со своей скоростью (от почти мгновенной до неторопливой); разлетаются неспешно.
       if (target < scatter[i]) scatter[i] += (target - scatter[i]) * (1 - Math.exp(-dt * gatherRate[i]));

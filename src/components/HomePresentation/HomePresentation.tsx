@@ -193,7 +193,7 @@ export default function HomePresentation() {
             ) : slide.id === "partners" ? (
               <Partners onContact={() => openContact("partners")} />
             ) : (
-              <ClosingSlide />
+              <ClosingSlide active={index === active} />
             )}
           </section>
         ))}

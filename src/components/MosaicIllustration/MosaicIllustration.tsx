@@ -1,31 +1,26 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import * as THREE from "three";
 import MovingBackground from "@/components/ui/MovingBackground";
-import { ASPECT } from "./config";
+import type { MosaicArtwork } from "./config";
 import { blurFragment, blurVertex, fragmentShader, vertexShader } from "./shaders";
 import { autoPointer, buildPieces, createSimulation, type PieceData, type View } from "./simulation";
 
-const MOSAIC_IMAGE = "/images/mosaic/illustration.png";
-// Сглаженные контуры фрагментов в пикселях исходника, от крупных к мелким. Собирается scripts/mosaic-mask.cjs.
-const MOSAIC_PIECES = "/images/mosaic/pieces.json";
-// На телефонах мозаика не запускается: там слайд показывает видео (см. Hero).
-const DESKTOP = "(min-width: 640px)";
-const subscribeDesktop = (callback: () => void) => {
-  const query = window.matchMedia(DESKTOP);
-  query.addEventListener("change", callback);
-  return () => query.removeEventListener("change", callback);
-};
-
 // Мозаичная иллюстрация: фрагменты разлетаются и вращаются в пространстве, под курсором собираются в картинку;
 // вокруг курсора резкое и светлое пятно, остальное размыто. Родитель с data-motion-area задаёт область курсора.
-// Только от 640 px; active — слайд виден; вне экрана, на скрытой вкладке и при уменьшении движения цикл отрисовки остановлен.
-export default function MosaicIllustration({ active }: { active: boolean }) {
+// Только от ширины artwork.media (на узких экранах WebGL не создаётся); active — слайд виден; внутри <dialog> цикл идёт, только пока окно открыто.
+// Вне экрана, на скрытой вкладке и при уменьшении движения цикл отрисовки остановлен.
+export default function MosaicIllustration({ active, artwork }: { active: boolean; artwork: MosaicArtwork }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const activeRef = useRef(active);
   const syncRef = useRef<() => void>(() => {});
-  const desktop = useSyncExternalStore(subscribeDesktop, () => window.matchMedia(DESKTOP).matches, () => false);
+  const subscribe = useCallback((callback: () => void) => {
+    const query = window.matchMedia(artwork.media);
+    query.addEventListener("change", callback);
+    return () => query.removeEventListener("change", callback);
+  }, [artwork.media]);
+  const desktop = useSyncExternalStore(subscribe, () => window.matchMedia(artwork.media).matches, () => false);
 
   useEffect(() => {
     activeRef.current = active;
@@ -38,22 +33,26 @@ export default function MosaicIllustration({ active }: { active: boolean }) {
     // Курсор отслеживается на всей интерактивной области (секции с data-motion-area), а не только на холсте.
     const area = canvas?.closest<HTMLElement>("[data-motion-area]") ?? canvas?.parentElement;
     if (!canvas || !area) return;
+    const { aspect, transparent } = artwork;
+    const dialog = canvas.closest("dialog");
     let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: true }); } catch { return; }
-    renderer.setClearColor(0xffffff, 1);
+    try { renderer = new THREE.WebGLRenderer({ canvas, alpha: transparent, antialias: true }); } catch { return; }
+    renderer.setClearColor(transparent ? 0x000000 : 0xffffff, transparent ? 0 : 1);
 
     const illustration = new THREE.Texture();
     illustration.colorSpace = THREE.SRGBColorSpace;
     illustration.anisotropy = 4;
+    illustration.premultiplyAlpha = true;
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 2);
     camera.position.z = 1;
-    const uniforms = { illustration: { value: illustration }, motionMap: { value: null as THREE.DataTexture | null }, pieceCount: { value: 1 } };
-    const material = new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, depthTest: false, depthWrite: false });
+    const uniforms = { illustration: { value: illustration }, motionMap: { value: null as THREE.DataTexture | null }, pieceCount: { value: 1 }, aspect: { value: aspect } };
+    // На прозрачном фоне фрагменты накладываются друг на друга с учётом прозрачности (цвет уже умножен на неё).
+    const material = new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, depthTest: false, depthWrite: false, transparent, premultipliedAlpha: true });
     // Фрагменты рисуются в промежуточный кадр (линейный цвет, MSAA), затем выводятся с размытием.
     const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4, depthBuffer: false });
-    const blurUniforms = { frame: { value: target.texture }, texel: { value: new THREE.Vector2(1, 1) }, maxRadius: { value: 12 }, focus: { value: new THREE.Vector2(0.62, 0.55) }, time: { value: 0 }, strength: { value: 1 } };
-    const blurMaterial = new THREE.ShaderMaterial({ uniforms: blurUniforms, vertexShader: blurVertex, fragmentShader: blurFragment, depthTest: false, depthWrite: false });
+    const blurUniforms = { frame: { value: target.texture }, texel: { value: new THREE.Vector2(1, 1) }, maxRadius: { value: 12 }, focus: { value: new THREE.Vector2(0.62, 0.55) }, time: { value: 0 }, strength: { value: 1 }, aspect: { value: aspect }, fade: { value: artwork.fade }, spot: { value: artwork.radius } };
+    const blurMaterial = new THREE.ShaderMaterial({ uniforms: blurUniforms, vertexShader: blurVertex, fragmentShader: blurFragment, defines: transparent ? { TRANSPARENT: "" } : {}, depthTest: false, depthWrite: false });
     const blurGeometry = new THREE.PlaneGeometry(2, 2);
     const blurScene = new THREE.Scene();
     blurScene.add(new THREE.Mesh(blurGeometry, blurMaterial));
@@ -78,7 +77,7 @@ export default function MosaicIllustration({ active }: { active: boolean }) {
     const light = new THREE.Vector2(0.62, 0.55); // центр пятна света
     // Собственное блуждание пятна вокруг курсора; amplitude в долях высоты.
     const drift = (t: number, amplitude: number, fx: number, fy: number, phase: number) =>
-      new THREE.Vector2(Math.sin(t * fx + phase) * amplitude / ASPECT, Math.cos(t * fy + phase * 1.7) * amplitude);
+      new THREE.Vector2(Math.sin(t * fx + phase) * amplitude / aspect, Math.cos(t * fy + phase * 1.7) * amplitude);
     const view: View = { left: 0, right: 1, bottom: 0, top: 1 };
     let pointerInside = false;
     let pending = 2;
@@ -127,7 +126,7 @@ export default function MosaicIllustration({ active }: { active: boolean }) {
     };
     const sync = () => {
       if (pending) return;
-      const running = activeRef.current && !reducedMotion.matches && !document.hidden;
+      const running = activeRef.current && (!dialog || dialog.open) && !reducedMotion.matches && !document.hidden;
       if (running && !frame) { last = 0; frame = requestAnimationFrame(loop); }
       if (!running && frame) { cancelAnimationFrame(frame); frame = 0; }
       // При уменьшении движения картинка сразу показана собранной.
@@ -150,12 +149,12 @@ export default function MosaicIllustration({ active }: { active: boolean }) {
       illustration.needsUpdate = true;
       ready();
     };
-    image.src = MOSAIC_IMAGE;
+    image.src = artwork.image;
     let cancelled = false;
-    fetch(MOSAIC_PIECES).then((response) => response.json() as Promise<PieceData>).then((data) => {
+    fetch(artwork.pieces).then((response) => response.json() as Promise<PieceData>).then((data) => {
       if (cancelled) return;
       const pieces = buildPieces(data);
-      simulation = createSimulation(pieces);
+      simulation = createSimulation(pieces, artwork);
       motionMap = new THREE.DataTexture(simulation.motion, pieces.count, 2, THREE.RGBAFormat, THREE.FloatType);
       motionMap.needsUpdate = true;
       uniforms.motionMap.value = motionMap;
@@ -178,11 +177,14 @@ export default function MosaicIllustration({ active }: { active: boolean }) {
     area.addEventListener("pointerleave", leave);
     reducedMotion.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
+    const dialogObserver = new MutationObserver(() => sync());
+    if (dialog) dialogObserver.observe(dialog, { attributes: true, attributeFilter: ["open"] });
 
     return () => {
       cancelled = true;
       syncRef.current = () => {};
       resizeObserver.disconnect();
+      dialogObserver.disconnect();
       cancelAnimationFrame(frame);
       image.onload = null;
       area.removeEventListener("pointermove", move);
@@ -192,15 +194,15 @@ export default function MosaicIllustration({ active }: { active: boolean }) {
       illustration.dispose(); motionMap?.dispose(); material.dispose(); geometry?.dispose();
       target.dispose(); blurMaterial.dispose(); blurGeometry.dispose(); renderer.dispose();
     };
-  }, [desktop]);
+  }, [desktop, artwork]);
 
   return (
-    <div className="absolute inset-0 max-sm:hidden">
+    <div className={`absolute inset-0 ${artwork.hideBelow}`}>
       <MovingBackground>
         <div aria-hidden="true" className="absolute inset-0 flex items-center justify-center overflow-hidden">
-          {/* Полотно в пропорциях иллюстрации накрывает экран; растровая копия видна, пока WebGL не готов или недоступен. */}
-          <div className="relative aspect-[8/3] w-[max(100%,266.667dvh)] max-w-none shrink-0">
-            <div className="absolute inset-0 bg-[url('/images/mosaic/illustration.png')] bg-cover" />
+          {/* Полотно в пропорциях иллюстрации; растровая копия видна, пока WebGL не готов или недоступен. */}
+          <div className={`relative max-w-none shrink-0 ${artwork.frame}`}>
+            {artwork.fallback && <div className="absolute inset-0 bg-cover" style={{ backgroundImage: `url(${artwork.image})` }} />}
             <canvas ref={canvasRef} className="absolute inset-0 h-full w-full opacity-0 transition-opacity duration-1000 motion-reduce:transition-none" />
           </div>
         </div>

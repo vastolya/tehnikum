@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { HERO_MOSAIC } from "@/components/MosaicIllustration/config";
 import MosaicIllustration from "@/components/MosaicIllustration/MosaicIllustration";
 import { ActionLink } from "@/components/ui/ActionButton";
 import CornerShade from "@/components/ui/CornerShade";
@@ -17,7 +18,7 @@ export default function Hero({ active }: { active: boolean }) {
         <PhotoShade />
       </div>
       {/* От 640 px — мозаика. Слева затемнение под текстом, в углах — под шапкой и подсказкой прокрутки; середина картины открыта. */}
-      <MosaicIllustration active={active} />
+      <MosaicIllustration active={active} artwork={HERO_MOSAIC} />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 max-sm:hidden">
         <div className="absolute inset-0 bg-linear-to-r from-black via-black/70 to-transparent md:via-black/60 md:via-35% md:to-70%" />
         <CornerShade corner="top-left" />

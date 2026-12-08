@@ -1,13 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ActionLink } from "@/components/ui/ActionButton";
-import CausticBackground from "@/components/ui/CausticBackground";
+import { KITCHEN_MOSAIC } from "@/components/MosaicIllustration/config";
+import MosaicIllustration from "@/components/MosaicIllustration/MosaicIllustration";
 import { legalDocuments } from "@/data/legal";
 
-export default function ClosingSlide() {
+export default function ClosingSlide({ active }: { active: boolean }) {
   return (
-    <footer className="relative z-10 flex h-full min-h-0 flex-col overflow-y-auto bg-black px-page-gutter pt-36 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white">
-      <CausticBackground />
+    <footer data-motion-area className="relative z-10 flex h-full min-h-0 flex-col overflow-y-auto bg-black px-page-gutter pt-36 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-white">
+      {/* Повара из цветных контуров стоят на нижнем крае за логотипом: под курсором собираются, остальное разлетается (от 768 px). */}
+      <div aria-hidden="true" className="pointer-events-none absolute bottom-0 left-1/2 aspect-[697.2/480.8] w-[min(100%,150dvh)] -translate-x-1/2">
+        <MosaicIllustration active={active} artwork={KITCHEN_MOSAIC} />
+      </div>
       <div className="relative flex min-h-0 flex-1 flex-col items-center justify-center gap-10 py-8 sm:gap-14">
         <h2 data-reveal className="w-full max-w-[1400px] px-[7%]">
           <span className="sr-only">Техникум — сеть бистро</span>

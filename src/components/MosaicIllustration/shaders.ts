@@ -1,4 +1,4 @@
-import { ASPECT, FOCAL, RADIUS } from "./config";
+import { FOCAL } from "./config";
 
 // Фрагмент — настоящий многоугольник в пространстве: сдвиг, глубина, повороты вокруг трёх осей и разлёт
 // берутся из текстуры симуляции (строка 0: x, y, поворот в плоскости, разлёт; строка 1: глубина, наклоны по x и y).
@@ -9,7 +9,7 @@ export const vertexShader = /* glsl */ `
   attribute vec2 center;
   varying vec2 vUv;
   varying float vShade;
-  const float aspect = ${ASPECT.toFixed(6)};
+  uniform float aspect;
   const float focal = ${FOCAL.toFixed(2)};
 
   void main() {
@@ -40,11 +40,14 @@ export const fragmentShader = /* glsl */ `
   varying float vShade;
   void main() {
     // Цвета оригинала без коррекции; меняется только яркость от поворота и глубины.
-    gl_FragColor = vec4(texture2D(illustration, vUv).rgb * vShade, 1.0);
+    // Текстура с умноженной прозрачностью (premultiplyAlpha): у непрозрачной иллюстрации альфа всегда 1.
+    vec4 color = texture2D(illustration, vUv);
+    gl_FragColor = vec4(color.rgb * vShade, color.a);
   }
 `;
 
 // Второй проход: несобранная часть размыта, рваные края разлетевшихся фрагментов не видны.
+// Кадр с умноженной прозрачностью; TRANSPARENT — фон прозрачный, несобранная часть не темнеет, а тает.
 export const blurVertex = /* glsl */ `
   varying vec2 vUv;
   void main() {
@@ -59,10 +62,11 @@ export const blurFragment = /* glsl */ `
   uniform vec2 focus;
   uniform float time;
   uniform float strength;
+  uniform float aspect;
+  uniform float fade;
+  uniform float spot;
   varying vec2 vUv;
   const float GOLDEN = 2.39996323;
-  const float aspect = ${ASPECT.toFixed(6)};
-  const float spot = ${RADIUS.toFixed(3)};
   void main() {
     // Пятно света: своё движение (отдельно от пятна сборки), волнистый дышащий край, внутри резко, снаружи размыто.
     // Центр пятна движется отдельно от зоны сборки (см. MosaicIllustration).
@@ -76,20 +80,29 @@ export const blurFragment = /* glsl */ `
     float shade = strength * smoothstep(spot * 0.65 * wobble, spot * 1.2 * wobble, reach);
     float blur = strength * smoothstep(spot * 0.4 * wobble, spot * 0.9 * wobble, reach);
     // Внутри фокуса размывать нечего — экономим выборки.
+    vec4 color;
     if (blur < 0.004) {
-      gl_FragColor = vec4(texture2D(frame, vUv).rgb, 1.0);
+      color = texture2D(frame, vUv);
+    } else {
+      float radius = maxRadius * blur;
+      vec4 sum = vec4(0.0);
+      for (int i = 0; i < 32; i++) {
+        float f = float(i) + 0.5;
+        float a = f * GOLDEN;
+        sum += texture2D(frame, vUv + vec2(cos(a), sin(a)) * sqrt(f / 32.0) * radius * texel);
+      }
+      color = sum / 32.0;
+    }
+    // Размытие смешано с затемнением: несобранная часть уходит в тень (на прозрачном фоне — тает).
+    float dim = 1.0 - fade * shade;
+    #ifdef TRANSPARENT
+      // В sRGB переводится цвет без умножения на прозрачность, потом умножается обратно.
+      gl_FragColor = vec4(color.rgb / max(color.a, 1e-4), 1.0);
       #include <colorspace_fragment>
-      return;
-    }
-    float radius = maxRadius * blur;
-    vec3 sum = vec3(0.0);
-    for (int i = 0; i < 32; i++) {
-      float f = float(i) + 0.5;
-      float a = f * GOLDEN;
-      sum += texture2D(frame, vUv + vec2(cos(a), sin(a)) * sqrt(f / 32.0) * radius * texel).rgb;
-    }
-    // Размытие смешано с затемнением: несобранная часть уходит в тень.
-    gl_FragColor = vec4(sum / 32.0 * (1.0 - 0.15 * shade), 1.0);
-    #include <colorspace_fragment>
+      gl_FragColor = vec4(gl_FragColor.rgb, 1.0) * color.a * dim;
+    #else
+      gl_FragColor = vec4(color.rgb * dim, 1.0);
+      #include <colorspace_fragment>
+    #endif
   }
 `;
